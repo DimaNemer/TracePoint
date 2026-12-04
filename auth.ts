@@ -12,4 +12,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   },
 
   providers: [GitHub, Google],
+
+  callbacks: {
+    session({ session, user }) {
+      session.user.id = user.id;
+      return session;
+    },
+  },
 });
