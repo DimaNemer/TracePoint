@@ -36,6 +36,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# Local HTTPS testing certificates
+/tests/fixtures/certs/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

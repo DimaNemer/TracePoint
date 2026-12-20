@@ -6,27 +6,42 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:integration": "tsx scripts/test-http-executor.ts",
+    "test:integration:local": "node --env-file=tests/integration/.env.test node_modules/vitest/vitest.mjs run --config vitest.integration.config.mts",
+    "db:init": "tsx scripts/init-monitoring-db.ts",
+    "test:database": "node --env-file=.env.local node_modules/vitest/vitest.mjs run --config vitest.database.config.mts",
+    "worker": "tsx scripts/monitoring-worker.ts",
+    "worker:recover": "tsx scripts/recover-worker-lock.ts",
+    "db:init-incidents": "tsx scripts/init-incident-state.ts",
+    "worker:notifications": "tsx scripts/notification-worker.ts"
   },
   "dependencies": {
     "@auth/mongodb-adapter": "^3.11.3",
+    "@next/env": "^16.5.0",
+    "ipaddr.js": "^2.5.0",
     "lucide-react": "^1.78.0",
     "mongodb": "^6.22.0",
     "mongoose": "^9.12.2",
     "next": "16.4.6",
     "next-auth": "^5.0.0-beta.32",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^22.20.7",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "dotenv": "^18.0.10",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }

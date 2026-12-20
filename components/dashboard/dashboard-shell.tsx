@@ -16,19 +16,19 @@ export default function DashboardShell({
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#080d19] text-white">
+    <div className="min-h-screen bg-tp-canvas text-tp-text">
       <Sidebar
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
       />
 
-      <div className="min-h-screen lg:pl-64">
+      <div className="min-h-screen min-w-0 lg:pl-60">
         <Header
           userName={userName}
           onMenuClick={() => setIsSidebarOpen(true)}
         />
 
-        <main className="mx-auto w-full max-w-7xl px-5 py-8 sm:px-8">
+        <main className="mx-auto w-full min-w-0 max-w-7xl px-4 py-6 sm:px-6 sm:py-7">
           {children}
         </main>
       </div>

@@ -9,7 +9,17 @@ import {
 } from "lucide-react";
 import { getConnectedProviders } from "@/lib/accounts";
 import { connectAccountAction } from "@/actions/auth";
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
 
+import {
+  getServerSession,
+} from "@/lib/security/server-session";
+export const metadata = {
+  title: "Connected accounts",
+  description:
+    "Manage your connected authentication providers.",
+};
 const providers = [
   {
     id: "google",
@@ -25,22 +35,29 @@ const providers = [
   },
 ];
 
-export default async function ConnectedAccountsPage() {
-  const connectedProviders = await getConnectedProviders();
+async function ConnectedAccountsContent() {
+  const session = await getServerSession();
+
+  if (!session?.user?.id) {
+    redirect("/sign-in");
+  }
+
+  const connectedProviders =
+    await getConnectedProviders();
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Page heading */}
       <div>
         <Link
           href="/settings"
-          className="mb-6 inline-flex items-center gap-2 text-sm text-slate-400 transition hover:text-cyan-400"
+          className="mb-6 inline-flex items-center gap-2 text-sm text-tp-muted transition hover:text-tp-accent-hover"
         >
           <ArrowLeft size={16} />
           Back to settings
         </Link>
 
-        <p className="mb-2 text-sm font-medium text-cyan-400">
+        <p className="mb-2 text-sm font-medium text-tp-accent">
           AUTHENTICATION
         </p>
 
@@ -48,25 +65,25 @@ export default async function ConnectedAccountsPage() {
           Connected accounts
         </h1>
 
-        <p className="mt-2 text-sm text-slate-400">
+        <p className="mt-2 text-sm text-tp-muted">
           Manage the authentication providers linked to
           your TracePoint account.
         </p>
       </div>
 
       {/* Providers */}
-      <section className="rounded-2xl border border-white/10 bg-[#0d1526]">
-        <div className="border-b border-white/10 p-6">
+      <section className="rounded-2xl border border-tp-border bg-tp-surface">
+        <div className="border-b border-tp-border p-5">
           <h2 className="text-lg font-semibold">
             Authentication providers
           </h2>
 
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-tp-muted">
             View your connected sign-in methods.
           </p>
         </div>
 
-        <div className="space-y-4 p-6">
+        <div className="space-y-3 p-5">
           {providers.map((provider) => {
             const Icon = provider.icon;
 
@@ -77,9 +94,9 @@ export default async function ConnectedAccountsPage() {
             return (
               <div
                 key={provider.id}
-                className="flex flex-wrap items-center gap-4 rounded-xl border border-white/10 bg-[#080d19] p-5"
+                className="flex flex-wrap items-center gap-3 rounded-xl border border-tp-border bg-tp-canvas p-4 sm:gap-4"
               >
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/5 text-white">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-tp-elevated/50 text-tp-text">
                   <Icon size={24} />
                 </div>
 
@@ -88,13 +105,13 @@ export default async function ConnectedAccountsPage() {
                     {provider.name}
                   </h3>
 
-                  <p className="mt-1 text-xs text-slate-400">
+                  <p className="mt-1 text-xs text-tp-muted">
                     {provider.description}
                   </p>
                 </div>
 
                 {isConnected ? (
-                  <span className="inline-flex items-center gap-2 rounded-full bg-emerald-400/10 px-3 py-2 text-xs font-medium text-emerald-400">
+                  <span className="inline-flex items-center gap-2 rounded-full bg-tp-healthy/10 px-3 py-2 text-xs font-medium text-tp-healthy">
                     <CheckCircle2 size={14} />
                     Connected
                   </span>
@@ -108,7 +125,7 @@ export default async function ConnectedAccountsPage() {
 
     <button
       type="submit"
-      className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-cyan-400/20 bg-cyan-400/10 px-4 py-2 text-xs font-medium text-cyan-400 transition hover:bg-cyan-400/20"
+      className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-tp-accent/20 bg-tp-accent/10 px-4 py-2 text-xs font-medium text-tp-accent transition hover:bg-tp-accent/20"
     >
       <Link2 size={15} />
       Connect
@@ -122,18 +139,18 @@ export default async function ConnectedAccountsPage() {
       </section>
 
       {/* Security information */}
-      <div className="flex items-start gap-4 rounded-xl border border-cyan-400/10 bg-cyan-400/5 p-5">
+      <div className="flex items-start gap-4 rounded-xl border border-tp-accent/10 bg-tp-accent/5 p-5">
         <ShieldCheck
           size={22}
-          className="shrink-0 text-cyan-400"
+          className="shrink-0 text-tp-accent"
         />
 
         <div>
-          <h3 className="text-sm font-medium text-cyan-400">
+          <h3 className="text-sm font-medium text-tp-accent">
             Secure account linking
           </h3>
 
-          <p className="mt-2 text-xs leading-6 text-slate-400">
+          <p className="mt-2 text-xs leading-6 text-tp-muted">
             Connected providers allow you to access the same
             TracePoint account using different sign-in methods.
             Accounts are not automatically linked based on
@@ -142,5 +159,32 @@ export default async function ConnectedAccountsPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+function ConnectedAccountsSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-label="Loading connected accounts"
+      className="space-y-4 motion-safe:animate-pulse"
+    >
+      <div className="h-8 w-48 rounded bg-tp-elevated" />
+
+      <div className="space-y-4 rounded-xl border border-tp-border bg-tp-surface p-5">
+        <div className="h-20 rounded-lg bg-tp-elevated" />
+        <div className="h-20 rounded-lg bg-tp-elevated" />
+      </div>
+
+      <div className="h-24 rounded-xl bg-tp-surface" />
+    </div>
+  );
+}
+
+export default function ConnectedAccountsPage() {
+  return (
+    <Suspense fallback={<ConnectedAccountsSkeleton />}>
+      <ConnectedAccountsContent />
+    </Suspense>
   );
 }

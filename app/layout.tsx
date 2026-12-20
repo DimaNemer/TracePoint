@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+
+import {
+  site,
+  isSiteIndexable,
+} from "@/lib/site";
+
 import "./globals.css";
 
 const geistSans = Geist({
@@ -13,12 +19,30 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: site.url,
+
   title: {
-    default: "TracePoint",
+    default: site.name,
     template: "%s | TracePoint",
   },
-  description:
-    "Monitor API uptime, track response times, and investigate incidents with TracePoint.",
+
+  description: site.description,
+
+  applicationName: site.name,
+
+  keywords: [
+    "API monitoring",
+    "Uptime monitoring",
+    "Response time monitoring",
+    "Incident management",
+    "Endpoint monitoring",
+    "TracePoint",
+  ],
+
+  robots: {
+    index: isSiteIndexable,
+    follow: isSiteIndexable,
+  },
 };
 
 export default function RootLayout({
@@ -31,7 +55,9 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        {children}
+      </body>
     </html>
   );
 }
