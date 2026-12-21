@@ -100,13 +100,7 @@ incidentSchema.index(
   }
 );
 
-export type Incident = InferSchemaType<
-  typeof incidentSchema
->;
 
-export const IncidentModel =
-  (models.Incident as Model<Incident>) ||
-  model<Incident>("Incident", incidentSchema);
 
   incidentSchema.pre("validate", function () {
   if (this.confirmedAt < this.firstFailureAt) {
@@ -160,3 +154,11 @@ export const IncidentModel =
     }
   }
 });
+
+export type Incident = InferSchemaType<
+  typeof incidentSchema
+>;
+
+export const IncidentModel =
+  (models.Incident as Model<Incident>) ||
+  model<Incident>("Incident", incidentSchema);

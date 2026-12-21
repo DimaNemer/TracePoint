@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { changeMonitorStatus } from "@/lib/services/monitor.service";
 import { apiSuccess, apiError } from "@/lib/api/response";
 import { handleApiError } from "@/lib/api/error-handler";
+import { validateRequestOrigin } from "@/lib/api/origin";
 
 type RouteContext = {
   params: Promise<{ id: string }>;
@@ -23,14 +24,10 @@ export async function POST(
       );
     }
 
-    const origin = request.headers.get("origin");
+    const originError = validateRequestOrigin(request);
 
-    if (origin !== new URL(request.url).origin) {
-      return apiError(
-        "FORBIDDEN_ORIGIN",
-        "Request origin is not allowed",
-        403
-      );
+    if (originError) {
+      return originError;
     }
 
     const { id } = await params;

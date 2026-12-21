@@ -10,6 +10,7 @@ import {
 import {
   readJsonBody,
 } from "@/lib/api/request";
+import { validateRequestOrigin } from "@/lib/api/origin";
 type RouteContext = {
   params: Promise<{
     id: string;
@@ -31,17 +32,10 @@ export async function DELETE(
       );
     }
 
-    const origin = request.headers.get("origin");
+    const originError = validateRequestOrigin(request);
 
-    if (
-      origin &&
-      origin !== new URL(request.url).origin
-    ) {
-      return apiError(
-        "FORBIDDEN_ORIGIN",
-        "Request origin is not allowed",
-        403
-      );
+    if (originError) {
+      return originError;
     }
 
     const { id } = await params;
@@ -71,17 +65,10 @@ export async function PATCH(
       );
     }
 
-    const origin = request.headers.get("origin");
+    const originError = validateRequestOrigin(request);
 
-    if (
-      origin &&
-      origin !== new URL(request.url).origin
-    ) {
-      return apiError(
-        "FORBIDDEN_ORIGIN",
-        "Request origin is not allowed",
-        403
-      );
+    if (originError) {
+      return originError;
     }
 
     const { id } = await params;

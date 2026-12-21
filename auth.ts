@@ -5,7 +5,7 @@ import Google from "next-auth/providers/google";
 import { MongoDBAdapter } from "@auth/mongodb-adapter";
 import { ObjectId } from "mongodb";
 
-import clientPromise from "@/lib/mongodb";
+import mongoClient from "@/lib/mongodb";
 
 import {
   getVerifiedNotificationEmail,
@@ -17,7 +17,7 @@ export const {
   signIn,
   signOut,
 } = NextAuth({
-  adapter: MongoDBAdapter(clientPromise),
+  adapter: MongoDBAdapter(mongoClient),
 
   session: {
     strategy: "database",
@@ -50,7 +50,7 @@ export const {
         throw new Error("User ID is missing");
       }
 
-      const client = await clientPromise;
+      const client = await mongoClient.connect();
 
       await client
         .db()
@@ -90,7 +90,7 @@ export const {
             accessToken: account.access_token,
           });
 
-        const client = await clientPromise;
+        const client = await mongoClient.connect();
 
         const users = client
           .db()

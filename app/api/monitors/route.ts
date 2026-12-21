@@ -7,6 +7,7 @@ import {
 import { apiSuccess, apiError } from "@/lib/api/response";
 import { handleApiError } from "@/lib/api/error-handler";
 import { readJsonBody } from "@/lib/api/request";
+import { validateRequestOrigin } from "@/lib/api/origin";
 
 export async function POST(request: Request) {
   try {
@@ -18,6 +19,12 @@ export async function POST(request: Request) {
         "Authentication is required",
         401
       );
+    }
+
+    const originError = validateRequestOrigin(request);
+
+    if (originError) {
+      return originError;
     }
 
     const input = await readJsonBody(request);

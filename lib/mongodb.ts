@@ -1,4 +1,5 @@
 import "server-only";
+
 import { MongoClient } from "mongodb";
 
 const uri = process.env.MONGODB_URI;
@@ -8,22 +9,17 @@ if (!uri) {
 }
 
 const globalForMongo = globalThis as typeof globalThis & {
-  _mongoClientPromise?: Promise<MongoClient>;
+  _mongoClient?: MongoClient;
 };
 
-function createClientPromise() {
-  const client = new MongoClient(uri!, {
+const mongoClient =
+  globalForMongo._mongoClient ??
+  new MongoClient(uri, {
     serverSelectionTimeoutMS: 10000,
   });
 
-  return client.connect();
-}
-
-const clientPromise =
-  globalForMongo._mongoClientPromise ?? createClientPromise();
-
 if (process.env.NODE_ENV === "development") {
-  globalForMongo._mongoClientPromise = clientPromise;
+  globalForMongo._mongoClient = mongoClient;
 }
 
-export default clientPromise;
+export default mongoClient;
