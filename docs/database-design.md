@@ -1,7 +1,7 @@
 # TracePoint — Database Design
 
 **Version:** 1.0 (design baseline)  
-**Status:** Approved conceptual decisions DB-001–DB-013; implementation details marked open  
+**Status:** Approved conceptual decisions DB-001–DB-013 preserved; implementation state and remaining verification items are identified below
 **Database:** MongoDB Atlas with Mongoose  
 **Related documents:** `docs/prd.md`, `docs/architecture.md`, `docs/api-specification.md`, ADR-001–ADR-003
 
@@ -53,10 +53,20 @@ Conceptual fields:
 |---|---|---|
 | `_id` | ObjectId | Primary key. |
 | `monitorCount` | integer | Nonnegative, maximum 10; defaults to 0 for new users. |
-| Auth-related fields | per auth library | Google/GitHub OAuth only in MVP; exact account/session collections depend on chosen adapter. |
+| Auth-related fields | per Auth.js adapter | Google/GitHub OAuth account and session data are stored in the adapter collections. |
 | `createdAt`, `updatedAt` | Date | Standard timestamps. |
 
 **Atomic creation:** In one MongoDB transaction, conditionally increment `monitorCount` when below 10, insert monitor, and commit. Handle write conflicts and retries by rechecking the limit. A failed transaction consumes no slot. A paused or `DELETING` monitor counts until final deletion. Counter reconciliation and idempotent create requests need implementation safeguards.
+
+**Auth.js adapter indexes:** The database initializer ensures the adapter's required unique and lookup indexes without removing existing data or indexes:
+
+```text
+accounts: unique { provider: 1, providerAccountId: 1 }; lookup { userId: 1 }
+sessions: unique { sessionToken: 1 }
+users: unique { email: 1 }, partialFilterExpression { email: { $type: "string" } }
+```
+
+The indexes are created in the database selected by `MONGODB_URI`, matching the Auth.js adapter's MongoDB client.
 
 **Atomic final deletion:** Only after deletion is safely coordinated, remove the monitor and decrement the counter **once** in the finalization transaction. Prevent double decrement on retries and recover unfinished deletion after crashes. Do not decrement on the initial delete click.
 
@@ -232,9 +242,9 @@ incidentSchema.index(
 - On edits, allow replacing/clearing secrets without returning existing plaintext values.
 - Do not persist unrestricted raw error messages or response bodies.
 
-## 12. Open implementation decisions and verification tasks
+## 12. Remaining verification tasks
 
-These are **not** approved as fully solved by DB-001–DB-013:
+DB-001–DB-013 remain the approved conceptual decisions. Several mechanisms listed below have implementations to verify; this section is not a claim that every implementation edge case is production-solved:
 
 1. **Scheduler window and gap accounting:** Define the exact eligible execution window, how to materialize/count expected slots during downtime, and how `nextCheckAt` advances atomically without gaps or replay.
 2. **Coverage under uncertainty:** Decide how `INTERRUPTED` and ambiguous dispatch affect numerator/denominator; distinguish confirmed executed from possibly executed slots.
@@ -242,14 +252,23 @@ These are **not** approved as fully solved by DB-001–DB-013:
 4. **Pause and in-flight work:** Decide whether to cancel or let already-running checks finish, and how their results affect history, current health, and incidents after pause.
 5. **Deletion barrier:** Choose concrete worker fencing/draining and recoverable deletion algorithm; ensure child records cannot reappear after cleanup and the user counter is decremented exactly once.
 6. **Incident ordered processing:** Specify the transaction and cursor algorithm for late/out-of-order results, unresolved slots, and configuration epochs. Confirm `lastProcessedSlotAt` semantics across resets.
-7. **Auth schema:** Finalize OAuth adapter, account linking rules, and any additional collections required by the chosen authentication library.
+7. **Auth schema:** Confirm account-linking rules and any additional collections required by the authentication library.
 8. **Validation limits:** Set request-header allowlist, header/body size limits, error-code taxonomy, URL handling, and safe encrypted-payload format/key rotation.
 9. **Indexes and performance:** Verify query plans and eliminate redundant indexes; consider operational recovery queries and status-based partial indexes only as needed.
 10. **Counter repair/idempotency:** Define duplicate create-request handling and reconciliation if preexisting user data disagrees with `monitorCount`.
 11. **Latency reporting convention:** Confirm whether the primary chart excludes timeout/network-error durations; these durations remain stored for diagnostics.
 12. **Operational deployment:** Verify strict single-active-worker behavior across deploys, restarts, and failure recovery before relying on a local five-request concurrency limit.
 
-## 13. Implementation checklist
+## 13. Implementation status
+
+The repository currently implements Mongoose collections/models, monitoring and Auth.js indexes, atomic monitor-count reservation, encrypted request configuration, slot claims and worker recovery, TTLs, and owner-scoped history services. The historical open items below remain verification work rather than claims of solved production behavior:
+
+- strict single-worker deployment and overlap prevention;
+- distributed global concurrency if worker scaling is later introduced;
+- API route-level rate limiting;
+- production hosting, restart, and failure-recovery verification.
+
+## 14. Implementation checklist
 
 - [ ] Implement Mongoose models with validation and explicit safe serializers.
 - [ ] Create unique, lookup, and TTL indexes; test them against realistic queries.
@@ -263,4 +282,4 @@ These are **not** approved as fully solved by DB-001–DB-013:
 
 ---
 
-**Design note:** This document intentionally separates approved product/database decisions from unresolved implementation mechanisms. It is a baseline for implementation planning, not a claim that all concurrency edge cases have already been solved.
+**Design note:** This document preserves approved product/database decisions and separates them from unresolved implementation mechanisms. It is not a claim that every hosting, concurrency, or production-recovery edge case has been solved.

@@ -2,10 +2,12 @@
 
 **Project Name:** TracePoint  
 **Project Type:** Full-Stack Web Application  
-**Project Status:** Planning & Discovery  
-**Version:** 1.0 (Initial Draft)  
+**Project Status:** Implemented MVP; not deployed by this repository
+**Version:** 1.0 (Implementation baseline)
 **Development Approach:** Agile / Iterative Development  
 **Target Audience:** Individual Developers and Students
+
+> **Implementation status:** The MVP implementation is present in this repository, but TracePoint is not represented as deployed. The repository still requires verified MongoDB, OAuth, worker-hosting, secrets, and operational configuration.
 
 ---
 
@@ -95,16 +97,15 @@ The first version of TracePoint will focus on seven core capabilities:
 | Health Tracking | Record status codes, latency, timeouts, and connection errors |
 | Dashboard | Display current status, uptime, latency trends, and recent checks |
 | Incident History | Record failures and recoveries without duplicating active incidents |
-| Testing & Deployment | Verify monitoring behavior and deploy a working application |
+| Testing & Verification | Verify monitoring behavior and document deployment prerequisites; no deployment claim |
 
 ### Out of Scope — Version 1
 
 The following features are planned for potential future versions:
 
-- Email notifications and alerts
+- Additional alert channels and custom alert rules
 - Team collaboration and shared workspaces
 - Advanced monitoring schedules
-- Custom alert rules
 - Real-time dashboard updates
 - Public status pages
 - Advanced analytics and reporting
@@ -119,7 +120,7 @@ TracePoint's initial MVP will be considered functionally successful when:
 4. Monitoring results are saved and can be retrieved from the database.
 5. The dashboard displays monitoring history, uptime statistics, and response-time trends.
 6. Incidents are created and resolved according to defined failure and recovery rules.
-7. The deployed application can demonstrate the monitoring workflow using controlled test endpoints.
+7. The implementation can demonstrate the monitoring workflow using controlled test endpoints when run with working database and worker configuration.
 
 Detailed acceptance criteria and measurable performance requirements will be defined in the Product Requirements Document (PRD).
 

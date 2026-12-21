@@ -2,7 +2,7 @@
 
 **Version:** 0.1 (working architecture)
 **Date:** 2026-11-17
-**Status:** Partially approved; further technical decisions pending
+**Status:** Implementation baseline; approved decisions preserved below; provider deployment and remaining operational guarantees require verification
 **Related:** PRD v1.0, user-stories.md, ADR-001, ADR-002
 
 ## 1. Purpose
@@ -70,7 +70,7 @@ A plausible deployment is:
 
 These services can use the same Git repository. Each process needs its own deployment configuration and server-side environment variables. Costs, service availability, process restart behavior, network restrictions, and actual provider selection must be verified before implementation.
 
-Worker hosting must provide automatic restart, logs, and a reliable approach to deployment overlap. **A single-worker deployment is not yet approved as the global concurrency strategy.** Atomic slot claims prevent two workers from claiming the *same* slot, but do not limit aggregate concurrency across workers.
+Worker hosting must provide automatic restart, logs, and a reliable approach to deployment overlap. **A single-worker deployment is the accepted MVP strategy, subject to host verification.** Atomic slot claims prevent two workers from claiming the *same* slot, but do not limit aggregate concurrency across workers.
 
 ## 6. Reliability and failure scenarios
 
@@ -96,19 +96,17 @@ Worker hosting must provide automatic restart, logs, and a reliable approach to 
 - Only public HTTPS targets; protect against loopback/private IPs, DNS rebinding and unsafe redirects. Exact validation/pinning design is pending.
 - Do not expose sensitive request headers, credentials, or bodies in logs/history.
 - Maximum 10 monitors per user, including paused; creation cap must be enforced atomically.
-- Maximum five globally concurrent outbound HTTP checks, **mechanism pending ADR-003**.
+- Maximum five locally concurrent outbound HTTP checks in the accepted single-worker deployment; distributed scaling requires additional capacity control.
 - Detailed check results retained for 90 days; incidents retained until monitor deletion. Cleanup strategy and indexes remain to be designed.
 
-## 8. Open architecture decisions (not yet approved)
+## 8. Verification and planned future decisions
 
-1. **ADR-003:** Global five-request concurrency control: strictly single active worker with local limiter vs MongoDB-backed global permits vs another distributed coordinator.
-2. Precise scheduling eligibility window, claim lease/fencing protocol, and crash reconciliation.
-3. Schema/indexes for monitors, slots, results, incidents, users, and deletion coordination.
-4. Incident state behavior during pause/resume and out-of-order result handling.
-5. Coverage treatment of uncertain HTTP dispatch and exact reporting windows.
-6. Secure HTTP client implementation, destination validation, DNS pinning, allowed headers, and payload size limits.
-7. Hosting provider selection, restart/overlap guarantees, secrets, logging, and deployment configuration.
-8. OAuth account linking design, authorization implementation, and auth library configuration.
+1. **Single-worker concurrency:** verify that normal operation, restarts, and rollouts never allow multiple active workers; otherwise add a distributed permit mechanism before scaling.
+2. Precise scheduling eligibility window and crash-reconciliation edge cases.
+3. Global worker replication and distributed concurrency, not implemented in the MVP.
+4. Hosting provider selection, restart/overlap guarantees, secrets, logging, and deployment configuration.
+5. API route-level rate limiting and abuse controls.
+6. UI/UX and test-plan documentation identified as planned.
 
 ## 9. Architecture decision register
 
@@ -116,8 +114,16 @@ Worker hosting must provide automatic restart, logs, and a reliable approach to 
 |---|---|---|
 | ADR-001 | Persistent Node.js background worker | **Accepted** |
 | ADR-002 | MongoDB-backed scheduling and atomic work claims | **Accepted** |
-| ADR-003 | Global concurrency mechanism | **Pending** |
+| ADR-003 | Single worker with a local five-request limit | **Accepted; deployment-verification required** |
 
-## 10. Next step
+## 10. Implementation status and remaining deployment work
 
-Approve ADR-003 before committing to a concurrency implementation. Then design the detailed execution flow and MongoDB schema. Update this document as decisions are accepted; do not treat candidate services or conceptual states as final implementation choices.
+- ADR-001, ADR-002, and ADR-003 remain the historical architecture decisions.
+- The repository implements a separate persistent worker, MongoDB scheduling state, atomic slot claims, a local five-request execution pool, a worker lock, and recovery tooling.
+- ADR-003 is operationally conditioned on exactly one active worker. No distributed permit mechanism is implemented; hosting overlap prevention and rollout behavior must be verified before production use.
+- No API route-level rate limiter is implemented. It remains a future security hardening item.
+- No production deployment is claimed; hosting provider selection and verified restart/rollout behavior remain operational prerequisites.
+
+## 11. Planned documentation
+
+The architecture document is maintained here. Referenced [database design](./database-design.md), [API specification](./api-specification.md), [PRD](./prd.md), and [user stories](./user-stories.md) are present. UI/UX and a separate test-plan document are identified by the PRD as planned and are not currently present.
