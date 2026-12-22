@@ -10,6 +10,7 @@ if (!uri) {
 
 const globalForMongo = globalThis as typeof globalThis & {
   _mongoClient?: MongoClient;
+  _mongoConnectionPromise?: Promise<MongoClient>;
 };
 
 const mongoClient =
@@ -18,8 +19,24 @@ const mongoClient =
     serverSelectionTimeoutMS: 10000,
   });
 
-if (process.env.NODE_ENV === "development") {
-  globalForMongo._mongoClient = mongoClient;
+globalForMongo._mongoClient = mongoClient;
+
+export async function connectMongoClient(): Promise<MongoClient> {
+  const connectionPromise =
+    globalForMongo._mongoConnectionPromise ??
+    (globalForMongo._mongoConnectionPromise =
+      mongoClient.connect());
+
+  try {
+    return await connectionPromise;
+  } finally {
+    if (
+      globalForMongo._mongoConnectionPromise ===
+      connectionPromise
+    ) {
+      globalForMongo._mongoConnectionPromise = undefined;
+    }
+  }
 }
 
 export default mongoClient;

@@ -1,7 +1,9 @@
 import "server-only";
 
 import { ObjectId } from "mongodb";
-import mongoClient from "@/lib/mongodb";
+import {
+  connectMongoClient,
+} from "@/lib/mongodb";
 import { auth } from "@/auth";
 
 export async function getConnectedProviders() {
@@ -11,7 +13,7 @@ export async function getConnectedProviders() {
     throw new Error("Unauthorized");
   }
 
-  const client = await mongoClient.connect();
+  const client = await connectMongoClient();
 
   const accounts = await client
     .db()
